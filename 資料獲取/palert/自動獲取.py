@@ -1,3 +1,4 @@
+from datetime import date
 import json
 import os
 import shutil
@@ -57,10 +58,13 @@ PGA_LIST_QUERY = """query ($staCode: String, $event: DateTime) {
 }"""
 
 # ===================== 設定 ====================
-DATE_RANGE = ["2012-04-27", "2026-12-24"]  # 起始日期 ~ 結束日期 (最早 2012-04-27)
-ML_RANGE = [0, 10]                         # 規模範圍
-DEPTH_RANGE = [0, 1000]                    # 深度範圍
-REQUEST_DELAY = 0.5                        # 每事件間隔秒數
+DATE_RANGE = [
+    "2012-04-27",
+    date.today().isoformat(),
+]                                # 起始日期 (2012-04-27) ~ 結束日期 (現今)
+ML_RANGE = [0, 10]               # 規模範圍
+DEPTH_RANGE = [0, 1000]          # 深度範圍
+REQUEST_DELAY = 0.5              # 每事件間隔秒數
 # ===============================================
 
 # 網路下載量
