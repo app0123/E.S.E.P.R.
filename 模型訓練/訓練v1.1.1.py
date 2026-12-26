@@ -1,9 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Taiwan Earthquake Multi-Model Training Data Generator
-"""
-
 import json
 import os
 import numpy as np
@@ -16,9 +10,6 @@ from scipy.spatial import cKDTree
 import warnings
 warnings.filterwarnings("ignore")
 
-# ============================================================
-# 1. 原始資料解析
-# ============================================================
 
 def parse_gdms(path):
     with open(path, "r", encoding="utf-8") as f:
@@ -123,9 +114,6 @@ def parse_stations(path):
     return pd.DataFrame(rows)
 
 
-# ============================================================
-# 2. 統計計算
-# ============================================================
 
 def maxc_mc(magnitudes, bin_width=0.1):
     mags = np.array(magnitudes)
@@ -177,9 +165,6 @@ def compute_annual_rates(df, mc, years_span):
     return rates
 
 
-# ============================================================
-# 3. 多時間尺度標籤（雙指針向量化）
-# ============================================================
 
 TIME_WINDOWS = {
     "1w": 7, "1m": 30, "3m": 90, "6m": 180,
@@ -211,9 +196,6 @@ def create_future_labels(df, windows=TIME_WINDOWS):
     return df
 
 
-# ============================================================
-# 4. 序列特徵（雙指針向量化）
-# ============================================================
 
 def add_sequence_features(df, lookbacks=[1, 3, 7, 14, 30]):
     df = df.sort_values("datetime").reset_index(drop=True)
@@ -245,10 +227,6 @@ def add_sequence_features(df, lookbacks=[1, 3, 7, 14, 30]):
         df[f"past{lb}d_meanML"] = mean_ml
     return df
 
-
-# ============================================================
-# 5. 空間特徵（KDTree）
-# ============================================================
 
 def haversine(lat1, lon1, lat2, lon2):
     R = 6371.0
@@ -289,10 +267,6 @@ def add_spatial_features(df, stations_df, k_nearest=5):
     return df
 
 
-# ============================================================
-# 6. 主程式
-# ============================================================
-
 def main():
     np.random.seed(42)
 
@@ -303,7 +277,7 @@ def main():
     out_dir = os.path.join(script_dir, "training_data")
     os.makedirs(out_dir, exist_ok=True)
 
-    print("=== 1. 解析所有可用 catalog ===")
+    print("=== 解析所有可用 ===")
     gdms = parse_gdms(os.path.join(cwa_dir, "GDMScatalog.json"))
     cwa2026 = parse_cwa_json(os.path.join(cwa_dir, "E-A0073-001_本年度地震目錄.json"))
     eventlist = parse_event_list(os.path.join(palert_dir, "event_list.json"))
@@ -336,16 +310,16 @@ def main():
     rates = compute_annual_rates(all_eq, mc, years_span)
     print("年率:", rates)
 
-    print("\n=== 3. 建立未來時間窗口標籤 ===")
+    print("\n=== 建立未來時間窗口標籤 ===")
     all_eq = create_future_labels(all_eq)
 
-    print("\n=== 4. 序列特徵 ===")
+    print("\n=== 序列特徵 ===")
     all_eq = add_sequence_features(all_eq)
 
-    print("\n=== 5. 空間特徵（測站） ===")
+    print("\n=== 空間特徵（測站） ===")
     all_eq = add_spatial_features(all_eq, stations)
 
-    print("\n=== 6. 輸出多模型訓練資料 ===")
+    print("\n=== 輸出多模型訓練資料 ===")
 
     baseline_meta = {
         "Mc": float(mc),
@@ -422,7 +396,7 @@ def main():
     with open(os.path.join(out_dir, "00_model_list_and_notes.json"), "w") as f:
         json.dump(model_list, f, indent=2, ensure_ascii=False)
 
-    print(f"\n完成！所有訓練資料已寫入: {out_dir}")
+    print(f"\n所有訓練資料已寫入: {out_dir}")
     for f in sorted(os.listdir(out_dir)):
         print("  -", f)
 
